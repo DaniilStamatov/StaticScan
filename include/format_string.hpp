@@ -75,7 +75,7 @@ public:
     static constexpr auto number_placeholders = get_number_placeholders();
 
     static consteval auto get_placeholder_positions() {
-        constexpr size_t count = number_placeholders.value();
+        constexpr size_t count = number_placeholders.has_value() ? number_placeholders.value() : 0;
         std::array<std::pair<size_t, size_t>, count> result{};
 
         constexpr auto N = str.size();
@@ -83,7 +83,7 @@ public:
         size_t idx = 0;
         size_t pos = 0;
 
-        const auto size = N - 1;
+        constexpr auto size = N - 1;
 
         while (pos < size && idx < count) {
             if (str[pos] != '{') {
@@ -100,6 +100,9 @@ public:
             }
 
             size_t end = pos;
+            if (pos >= size || str.data[pos] != '}') {
+                throw "\'}\' hasn't been found in appropriate place";
+            }
             result[idx] = {start, end};
             ++pos;
             ++idx;
@@ -121,7 +124,10 @@ public:
 */
 
 template <fixed_string str>
-consteval auto operator""_fs() {
+consteval auto operator""_fs() -> std::expected<format_string<str>, parse_error> {
+    if constexpr (!format_string<str>::number_placeholders.has_value()) {
+        return std::unexpected(format_string<str>::number_placeholders.error());
+    }
     return format_string<str>{};
 }
 

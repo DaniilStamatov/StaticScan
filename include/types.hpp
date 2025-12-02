@@ -22,10 +22,8 @@ struct fixed_string {
     }
 
     constexpr fixed_string(const CharT *begin, const CharT *end) {
-        std::size_t size = end - begin;
-        if (size > N) {
-            throw "Source range is too large for fixed_string";
-        }
+        constexpr std::size_t size = end - begin;
+        static_assert(size <= N, "Source range is too large for fixed_string");
         std::copy(begin, end, data);
         if (size < N) {
             std::fill_n(data + size, N - size, CharT{});

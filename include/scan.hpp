@@ -12,7 +12,7 @@ namespace stdx {
 // Главная функция
 template <details::format_string fmt, details::fixed_string source, typename... Ts>
 consteval details::scan_result<Ts...> scan() {
-    constexpr auto num_placeholders = fmt.number_placeholders;
+    constexpr auto num_placeholders = fmt.number_placeholders.has_value() ? fmt.number_placeholders : 0;
     constexpr auto num_types = sizeof...(Ts);
 
     static_assert(num_types == num_placeholders, "number of types and placeholders dont match");
